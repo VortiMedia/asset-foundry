@@ -46,32 +46,26 @@ This writing system is inspired by ASD Simplified Technical English only.
    bash -n find.sh gen.sh
    ```
 
-2. Validate the Claude settings JSON.
+2. Check that each active manifest row has four tab-separated columns.
 
-   ```sh
-   python3 -m json.tool .claude/settings.json >/dev/null
-   ```
+3. Check that each ratio is supported.
 
-3. Check that each active manifest row has four tab-separated columns.
+4. Check that each asset name is unique.
 
-4. Check that each ratio is supported.
+5. Check that each static reference path exists.
 
-5. Check that each asset name is unique.
-
-6. Check that each static reference path exists.
-
-7. Run the offline tests. They replace `curl` and `ai` with fakes.
+6. Run the offline tests. They replace `curl` and `ai` with fakes.
 
    ```sh
    tests/run.sh
    ```
 
-8. Check ignored files.
+7. Check ignored files.
 
    ```sh
    git check-ignore .env out/example.png brand/private-reference.png
    ```
 
-9. Inspect the staged diff for private or unrelated content.
+8. Inspect the staged diff for private or unrelated content.
 
 Do not run a paid generation or a live search to validate a code or documentation change.

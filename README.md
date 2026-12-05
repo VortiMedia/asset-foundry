@@ -5,9 +5,9 @@
 <p align="center"><strong>A real photo when one fits. A generated image when none does.</strong></p>
 
 <p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-242321">
+  <a href="https://github.com/VortiMedia/asset-foundry/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/VortiMedia/asset-foundry/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-242321"></a>
   <img alt="Shell: Bash" src="https://img.shields.io/badge/shell-Bash-242321">
-  <img alt="Workflow: manifest first" src="https://img.shields.io/badge/workflow-manifest--first-D85A2A">
 </p>
 
 Asset Foundry is a small, controlled workflow for image assets. You define assets in a tab-separated manifest. One script searches [Unsplash](https://unsplash.com) and [Pexels](https://www.pexels.com) for a free real photo and records its credit. A second script generates the assets that no photo fits, with `openai/gpt-image-2` through [Vercel AI Gateway](https://vercel.com/ai-gateway), after you approve that paid batch.
@@ -24,70 +24,25 @@ A real photo usually beats a generated one, and it is free. When nothing real fi
 - A failed generation stops the batch.
 - The workflow never retries automatically.
 
-## Pipeline
-
-```mermaid
-flowchart LR
-    A[Asset request] --> C[assets.tsv manifest]
-    C --> S[find.sh]
-    S --> L[Unsplash and Pexels]
-    L -->|a photo fits| J[out/name.jpg + credit]
-    L -->|nothing fits| B[Batch confirmation]
-    B --> D[gen.sh]
-    D --> E[Vercel AI Gateway]
-    E --> F[out/name.png]
-```
-
 ## Quick start
 
-Prerequisites: Bash, `curl`, `jq`, a current Node.js runtime, `ai-cli@0.4.3`, a Vercel AI Gateway key, and a free Unsplash or Pexels key.
+Prerequisites: Bash, `curl`, `jq`, and a free [Unsplash](https://unsplash.com/developers) or [Pexels](https://www.pexels.com/api/) key. Generation also needs Node.js, `ai-cli@0.4.3` and a [Vercel AI Gateway](https://vercel.com/ai-gateway) key.
 
-1. Clone the repository.
-
-   ```sh
-   git clone https://github.com/VortiMedia/asset-foundry.git
-   cd asset-foundry
-   ```
-
-2. Install the pinned CLI.
-
-   ```sh
-   npm install --global ai-cli@0.4.3
-   ai --version
-   ```
-
-3. Create the local environment file.
-
-   ```sh
-   cp .env.example .env
-   ```
-
-4. Put a spend-capped gateway key and the free library keys in `.env`.
-
-   ```dotenv
-   AI_GATEWAY_API_KEY=your_gateway_key
-   UNSPLASH_ACCESS_KEY=your_unsplash_access_key
-   PEXELS_API_KEY=your_pexels_key
-   ```
-
-Do not commit `.env`. Asset Foundry does not require a direct provider key.
-
-## First asset
-
-Inspect the example manifest. Then replace or add a row for the asset that you want to create.
-
-```tsv
-# name	ratio	refs	prompt
-ceramic-vessel-study	1:1	-	Single handmade ceramic vessel on a warm white studio sweep, soft side light, editorial product photograph, no text
+```sh
+git clone https://github.com/VortiMedia/asset-foundry && cd asset-foundry
+tests/run.sh
+cp .env.example .env
 ```
 
-Search for a real photo first. The search is free.
+`tests/run.sh` needs no key and no network. It prints `34 passed, 0 failed`. Then put your keys in `.env`. The file is ignored by git. A search needs one of the two library keys.
+
+Search for a real photo for one row of the example manifest. A search is free.
 
 ```sh
 ./find.sh ceramic-vessel-study handmade ceramic vase
 ```
 
-Look at the previews in `out/candidates/ceramic-vessel-study/`. If one fits, take it:
+It prints one line for each candidate and saves the previews in `out/candidates/ceramic-vessel-study/`. If one fits, take it by the id in the first column:
 
 ```sh
 ./find.sh --take ceramic-vessel-study unsplash-aB1c2D3
@@ -95,60 +50,49 @@ Look at the previews in `out/candidates/ceramic-vessel-study/`. If one fits, tak
 
 The output is `out/ceramic-vessel-study.jpg`, with its credit and license in `out/ceramic-vessel-study.credit.tsv`.
 
-If no photo fits, confirm the asset name and paid-call count. Then generate it:
+If no photo fits, generate the asset. This is one paid call.
 
 ```sh
+npm install --global ai-cli@0.4.3
 ./gen.sh ceramic-vessel-study
 ```
 
-Expected result:
-
-```text
-made ceramic-vessel-study
-```
-
-The output is `out/ceramic-vessel-study.png`. If a PNG or a taken JPEG already exists, the script prints `skip ceramic-vessel-study` and makes no paid call.
-
-Use `./gen.sh --all` only when you intend to generate every missing manifest asset.
-
-## Model
-
-Generation uses `openai/gpt-image-2` at high quality with an explicit pixel size. There is no model option and no draft route. Write the prompt with the structure in [`prompts/recipes.md`](prompts/recipes.md) so that one call gives the final asset.
-
-## Operating guarantees
-
-**Real photo first.** A free search runs before any paid call. A taken photo records its photographer, source page, and license in a credit file. Unsplash downloads are counted through the Unsplash download endpoint.
-
-**Cost control.** The operator confirms a batch before generation. The script generates only named rows, unless the operator explicitly uses `--all`. It skips an existing output, including a taken photo.
-
-**Secret handling.** The secrets are `AI_GATEWAY_API_KEY`, `UNSPLASH_ACCESS_KEY`, and `PEXELS_API_KEY`. The local `.env` file is ignored. Agent permissions deny access to `.env`.
-
-**Reference order.** The script sends comma-separated references from left to right. In a two-pass edit, list the clean base output first and the approved reference second.
-
-**Failure behavior.** The script reads the manifest from top to bottom. It uses zero-byte standard input, disables preview output, and stops on the first failed generation. A search names a library that failed and exits nonzero. No script retries.
+It prints `made ceramic-vessel-study` and writes `out/ceramic-vessel-study.png`. If a PNG or a taken JPEG already exists, it prints `skip ceramic-vessel-study` and makes no paid call. `./gen.sh --all` generates every missing manifest asset.
 
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
-| [`assets.tsv`](assets.tsv) | Four-column asset manifest |
+| [`assets.tsv`](assets.tsv) | The manifest: name, ratio, references, prompt |
 | [`find.sh`](find.sh) | Free photo search and take |
-| [`gen.sh`](gen.sh) | Controlled generation entry point |
+| [`gen.sh`](gen.sh) | Generation |
 | [`tests/run.sh`](tests/run.sh) | Offline tests with fake `curl` and `ai` |
-| [`AGENTS.md`](AGENTS.md) | Canonical agent guardrails |
-| [`brand/`](brand/README.md) | Ignored private reference area |
-| [`prompts/recipes.md`](prompts/recipes.md) | Reusable prompt patterns |
-| [`docs/getting-started.md`](docs/getting-started.md) | Setup and first asset |
-| [`docs/operator-guide.md`](docs/operator-guide.md) | Daily operating workflow |
-| [`docs/architecture.md`](docs/architecture.md) | Components and trust boundaries |
-| [`docs/reference.md`](docs/reference.md) | Commands and exact behavior |
+| [`prompts/recipes.md`](prompts/recipes.md) | Search queries and prompt patterns |
+| [`brand/`](brand/README.md) | Ignored folder for private reference images |
+| [`docs/getting-started.md`](docs/getting-started.md) | Setup, keys and the first asset, step by step |
+| [`docs/operator-guide.md`](docs/operator-guide.md) | The daily workflow, revisions and two-pass edits |
+| [`docs/architecture.md`](docs/architecture.md) | Components, sequences and trust boundaries |
+| [`docs/reference.md`](docs/reference.md) | Commands, sizes and exit codes |
+| [`AGENTS.md`](AGENTS.md) | Rules for an agent that runs the workflow |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | Contributing and security |
 
-## Documentation style
+## Environment
 
-The documentation uses active voice, short procedures, and consistent terms. This style is inspired by [ASD Simplified Technical English](https://www.asd-ste100.org/about_STE.html). Asset Foundry does not claim ASD-STE100 compliance, certification, or affiliation.
+| Variable | Purpose |
+| --- | --- |
+| `UNSPLASH_ACCESS_KEY` | Unsplash search and take |
+| `PEXELS_API_KEY` | Pexels search and take |
+| `AI_GATEWAY_API_KEY` | Generation through Vercel AI Gateway |
 
-See [Getting started](docs/getting-started.md) for setup. See the [Operator guide](docs/operator-guide.md) before you run a paid batch.
+## Current limitations
+
+- Generation uses one model, `openai/gpt-image-2` at high quality. There is no model option.
+- No script retries. A failed generation stops the batch.
+- The scripts do not ask before a paid call. The operator, or the agent that follows `AGENTS.md`, confirms the batch first.
+- The tests and CI replace `curl` and `ai` with fakes. They make no live search and no paid call.
+- `gen.sh` is written for `ai-cli@0.4.3`. Another version is not tested.
+- Bash only. Windows needs WSL.
 
 ## License
 
-[MIT](LICENSE) © 2026 VortiMedia
+[MIT](LICENSE).
