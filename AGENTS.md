@@ -47,6 +47,8 @@ A photo fits when all of these are true:
 
 Use `./gen.sh --all` only when the user explicitly requests every missing asset.
 
+If a generation fails, the batch stops at that asset. Correct only the cause. Then present the remaining paid batch and wait for the user to confirm it before you run it again. The script skips the outputs that exist.
+
 Never call `ai image` directly. Never read or edit `.env`; the scripts load it internally.
 
 To place an output in a Figma file, upload it with the Figma MCP `upload_assets` tool and pass the target node. Keep the credit file with a taken photo.
