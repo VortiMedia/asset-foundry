@@ -54,7 +54,7 @@ This writing system is inspired by ASD Simplified Technical English only.
 
 5. Check that each static reference path exists.
 
-6. Run the offline tests. They replace `curl` and `ai` with fakes.
+6. Run `tests/run.sh`. It checks arguments offline with the real scripts. After a change to `find.sh`, run `tests/live.sh` with a free library key.
 
    ```sh
    tests/run.sh

@@ -151,7 +151,7 @@ The first failure stops a generation batch. No script retries.
 tests/run.sh
 ```
 
-The tests replace `curl` and `ai` with fakes. They make no network request and no paid call.
+`tests/run.sh` checks arguments and manifest rules with the real scripts. It makes no network request and no paid call. `tests/live.sh` reads back a live search and take; it needs `UNSPLASH_ACCESS_KEY` or `PEXELS_API_KEY`.
 
 ## Documentation note
 

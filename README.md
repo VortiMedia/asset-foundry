@@ -34,7 +34,7 @@ tests/run.sh
 cp .env.example .env
 ```
 
-`tests/run.sh` needs no key and no network. It prints `34 passed, 0 failed`. Then put your keys in `.env`. The file is ignored by git. A search needs one of the two library keys.
+`tests/run.sh` needs no key and no network. It prints `12 passed, 0 failed`. Then put your keys in `.env`. The file is ignored by git. A search needs one of the two library keys.
 
 Search for a real photo for one row of the example manifest. A search is free.
 
@@ -66,7 +66,7 @@ It prints `made ceramic-vessel-study` and writes `out/ceramic-vessel-study.png`.
 | [`assets.tsv`](assets.tsv) | The manifest: name, ratio, references, prompt |
 | [`find.sh`](find.sh) | Free photo search and take |
 | [`gen.sh`](gen.sh) | Generation |
-| [`tests/run.sh`](tests/run.sh) | Offline tests with fake `curl` and `ai` |
+| [`tests/run.sh`](tests/run.sh) | Offline argument checks; `tests/live.sh` reads back a live search |
 | [`prompts/recipes.md`](prompts/recipes.md) | Search queries and prompt patterns |
 | [`brand/`](brand/README.md) | Ignored folder for private reference images |
 | [`docs/reference.md`](docs/reference.md) | Commands, environment variables, sizes and exit codes |
@@ -78,7 +78,7 @@ It prints `made ceramic-vessel-study` and writes `out/ceramic-vessel-study.png`.
 - Generation uses one model, `openai/gpt-image-2` at high quality. There is no model option.
 - No script retries. A failed generation stops the batch.
 - The scripts do not ask before a paid call. The operator, or the agent that follows `AGENTS.md`, confirms the batch first.
-- The tests and CI replace `curl` and `ai` with fakes. They make no live search and no paid call.
+- CI runs only the offline argument checks. The live search readback, `tests/live.sh`, needs a free library key and runs by hand. No test makes a paid call.
 - `gen.sh` is written for `ai-cli@0.4.3`. Another version is not tested.
 - Bash only. Windows needs WSL.
 
