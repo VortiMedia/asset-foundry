@@ -84,4 +84,4 @@ Use `prompts/recipes.md` for search queries and prompt patterns. Draw exact diag
 
 ## Checks
 
-Run `tests/run.sh` after a script change. It is offline and makes no paid call.
+Run `tests/run.sh` after a script change. It checks arguments and manifest rules offline. After a change to `find.sh`, also run `tests/live.sh` with a free library key: it reads back a real search and take. `gen.sh` is paid, so its generation is checked by the confirmed batch, not by a test.
