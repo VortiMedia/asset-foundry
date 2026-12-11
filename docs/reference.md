@@ -7,7 +7,7 @@
 | Position | Column | Required value |
 | --- | --- | --- |
 | 1 | `name` | Unique output name without extension; use dashes and no spaces |
-| 2 | `ratio` | `16:9`, `3:2`, `1:1`, `4:5`, or `9:16` |
+| 2 | `ratio` | One of the [ratios](#ratios) |
 | 3 | `refs` | Comma-separated relative paths, or `-` |
 | 4 | `prompt` | One image-generation instruction |
 
@@ -18,6 +18,16 @@ The first line can be a comment header:
 ```
 
 Blank lines and lines whose first column starts with `#` are ignored.
+
+## Ratios
+
+| Ratio | Generated size | Search orientation | Long edge |
+| --- | --- | --- | --- |
+| `16:9` | `1536x864` | Landscape | Width |
+| `3:2` | `1536x1024` | Landscape | Width |
+| `1:1` | `1024x1024` | Square | Width |
+| `4:5` | `1024x1280` | Portrait | Height |
+| `9:16` | `864x1536` | Portrait | Height |
 
 ## Commands
 
@@ -38,12 +48,6 @@ It replaces `out/candidates/NAME/` with:
 | `unsplash.json`, `pexels.json` | Raw search responses |
 
 It prints one line for each result: pick, original size, photographer, and description. A `PICK` has the form `unsplash-ID` or `pexels-ID`.
-
-| Ratio | Orientation | Long edge |
-| --- | --- | --- |
-| `16:9`, `3:2` | Landscape | Width |
-| `1:1` | Square | Width |
-| `4:5`, `9:16` | Portrait | Height |
 
 ### Take
 
@@ -97,16 +101,6 @@ Do not combine `--all` with names.
 A search needs at least one library key. Taking a Pexels photo needs no key.
 
 The scripts load `.env` when that file exists. Do not commit `.env`.
-
-## Dimensions
-
-| Ratio | Generated size |
-| --- | --- |
-| `16:9` | `1536x864` |
-| `3:2` | `1536x1024` |
-| `1:1` | `1024x1024` |
-| `4:5` | `1024x1280` |
-| `9:16` | `864x1536` |
 
 ## References
 

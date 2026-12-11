@@ -69,20 +69,9 @@ It prints `made ceramic-vessel-study` and writes `out/ceramic-vessel-study.png`.
 | [`tests/run.sh`](tests/run.sh) | Offline tests with fake `curl` and `ai` |
 | [`prompts/recipes.md`](prompts/recipes.md) | Search queries and prompt patterns |
 | [`brand/`](brand/README.md) | Ignored folder for private reference images |
-| [`docs/getting-started.md`](docs/getting-started.md) | Setup, keys and the first asset, step by step |
-| [`docs/operator-guide.md`](docs/operator-guide.md) | The daily workflow, revisions and two-pass edits |
-| [`docs/architecture.md`](docs/architecture.md) | Components, sequences and trust boundaries |
-| [`docs/reference.md`](docs/reference.md) | Commands, sizes and exit codes |
-| [`AGENTS.md`](AGENTS.md) | Rules for an agent that runs the workflow |
+| [`docs/reference.md`](docs/reference.md) | Commands, environment variables, sizes and exit codes |
+| [`AGENTS.md`](AGENTS.md) | The workflow, for an operator or an agent: search, take, confirm, generate, revise |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) | Contributing and security |
-
-## Environment
-
-| Variable | Purpose |
-| --- | --- |
-| `UNSPLASH_ACCESS_KEY` | Unsplash search and take |
-| `PEXELS_API_KEY` | Pexels search and take |
-| `AI_GATEWAY_API_KEY` | Generation through Vercel AI Gateway |
 
 ## Current limitations
 
