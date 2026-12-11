@@ -26,6 +26,6 @@ candidates=out/candidates/live-check/candidates.tsv
 [[ -s $candidates ]] || { echo "FAIL: no candidates came back" >&2; exit 1; }
 pick=$(cut -f1 "$candidates" | head -n 1)
 ./find.sh --take live-check "$pick"
-[[ $(wc -c < out/live-check.jpg) -gt 10000 ]] || { echo "FAIL: the taken photo is not a real image" >&2; exit 1; }
+[[ $(wc -c < out/live-check.jpg) -gt 10000 && $(head -c 3 out/live-check.jpg | od -An -tx1 | tr -d " \n") == ffd8ff ]] || { echo "FAIL: the taken photo is not a real JPEG" >&2; exit 1; }
 grep -q '^credit' out/live-check.credit.tsv || { echo "FAIL: no credit line" >&2; exit 1; }
 echo "live readback passed with $pick"
